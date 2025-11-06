@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-start p-4">
+
+  <h1 class="text-3xl font-bold text-blue-600 mb-4">📋 Task Manager</h1>
+
+  <!-- Input Section -->
+  <div class="flex w-full max-w-md mb-4">
+    <input id="taskInput" type="text" placeholder="Enter a new task..."
+      class="flex-1 p-2 border rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-400" />
+    <button id="addBtn"
+      class="bg-blue-500 text-white px-4 rounded-r-md hover:bg-blue-600">Add</button>
+  </div>
+
+  <!-- Task List -->
+  <ul id="taskList" class="w-full max-w-md bg-white shadow-md rounded-md divide-y divide-gray-200">
+    <!-- Tasks will appear here -->
+  </ul>
+
+  <script>
+    // Load tasks from localStorage
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    const taskList = document.getElementById("taskList");
+    const addBtn = document.getElementById("addBtn");
+    const taskInput = document.getElementById("taskInput");
+
+    // Display tasks
+    function displayTasks() {
+      taskList.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.className = "flex justify-between items-center p-3";
+
+        li.innerHTML = `
+          <span class="${task.completed ? 'line-through text-gray-400' : ''}">
+            ${task.text}
+          </span>
+          <div>
+            <button onclick="toggleTask(${index})" class="text-green-600 mr-2">✔</button>
+            <button onclick="deleteTask(${index})" class="text-red-500">✖</button>
+          </div>
+        `;
+        taskList.appendChild(li);
+      });
+    }
+
+    // Add task
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === "") {
+        alert("Please enter a task!");
+        return;
+      }
+      tasks.unshift({ text, completed: false });
+      taskInput.value = "";
+      saveTasks();
+      displayTasks();
+    }
+
+    // Toggle complete
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks();
+      displayTasks();
+    }
+
+    // Delete task
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      displayTasks();
+    }
+
+    // Save to localStorage
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    // Event listener
+    addBtn.addEventListener("click", addTask);
+    taskInput.addEventListener("keypress", function (e) {
+      if (e.key === "Enter") addTask();
+    });
+
+    // Initialize
+    displayTasks();
+  </script>
+</body>
+</html>
